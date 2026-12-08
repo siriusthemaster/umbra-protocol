@@ -1,0 +1,22 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["src/index.ts"],
+  "out": "docs",
+  "tsconfig": "tsconfig.json",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "treatWarningsAsErrors": true,
+  "intentionallyNotExported": [
+    "src/typechain/contracts/StealthKeyRegistry.ts:StealthKeyRegistry",
+    "src/typechain/contracts/Umbra.ts:Umbra",
+    "EthersProvider",
+    "EncryptedPayload",
+    "CompressedPublicKey",
+    "SubgraphAnnouncement",
+    "SubgraphStealthKeyChangedEvent",
+    "GraphFilterOverride",
+    "AnnouncementMatchResult",
+    "PonderNetworkName",
+    "CompatibleSubgraphFetchConfig"
+  ]
+}

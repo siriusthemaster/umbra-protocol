@@ -21,7 +21,7 @@
     "clean": "rimraf build coverage .nyc_output cache",
     "prepack": "yarn build",
     "prepublishOnly": "yarn lint && yarn test",
-    "docs": "typedoc src/"
+    "docs": "yarn build && typedoc"
   },
   "author": "ScopeLift <support@umbra.cash>",
   "license": "MIT",
@@ -48,7 +48,7 @@
     "prettier": "^2.1.2",
     "rimraf": "^3.0.2",
     "ts-node": "^9.0.0",
-    "typedoc": "^0.20.35",
+    "typedoc": "^0.26.11",
     "typescript": "^4.0.3"
   },
   "keywords": [

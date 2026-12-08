@@ -206,8 +206,10 @@ if (tokenAddress === ETH_ADDRESS) {
 
 ## API Reference
 
-For a full API reference, navigate to the `umbra-js` folder in your terminal and run `yarn docs`. Open
-the resulting `umbra-js/docs/index.html` file in your browser to view the documentation.
+For a full API reference, navigate to the `umbra-js` folder in your terminal and run `yarn docs`. It runs
+`yarn build` first, because the reference includes the contract types that the build generates into `src/typechain/`.
+Open the resulting `umbra-js/docs/index.html` file in your browser to view the documentation. The reference covers
+the exports of `src/index.ts`, and TypeDoc treats warnings as errors (see `typedoc.json`).
 
 ## Development
 

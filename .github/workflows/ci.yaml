@@ -160,6 +160,10 @@ jobs:
       # The type-aware lint rules need the generated contract types and the umbra-js build output.
       - run: yarn build-umbra-js
 
+      # The umbra-js API reference must keep building, with no warnings (treatWarningsAsErrors in typedoc.json).
+      - name: Build the umbra-js API reference
+        run: yarn workspace @umbracash/umbra-js typedoc
+
       - name: Check lint and formatting
         run: yarn lint
 
