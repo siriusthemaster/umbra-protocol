@@ -36,13 +36,18 @@ export interface TransactionResponseExtended extends TransactionResponse {
 }
 
 // ======================================= Umbra class types =======================================
-// Settings when instantiating an instance of the Umbra class
+/** Settings when instantiating an instance of the Umbra class */
 export interface ChainConfig {
-  chainId: number; // Chain ID of the deployed contract
-  umbraAddress: string; // address of Umbra contract
-  batchSendAddress: string | null; // address of UmbraBatchSend contract
-  startBlock: number; // block Umbra contract was deployed at
-  subgraphUrl: string | false; // URL of the subgraph used to fetch Announcement events, or false to not use a subgraph
+  /** Chain ID of the deployed contract */
+  chainId: number;
+  /** Address of the Umbra contract */
+  umbraAddress: string;
+  /** Address of the UmbraBatchSend contract, or null where it is not deployed */
+  batchSendAddress: string | null;
+  /** Block the Umbra contract was deployed at */
+  startBlock: number;
+  /** URL of the subgraph used to fetch Announcement events, or false to not use a subgraph */
+  subgraphUrl: string | false;
 }
 
 // Used for passing around encrypted random number
@@ -57,38 +62,60 @@ export interface CompressedPublicKey {
   pubKeyXCoordinate: string; // has 0x prefix
 }
 
-// Overrides when sending funds. See the lookupRecipient method documentation for more information
+/**
+ * Overrides when sending funds: the ethers transaction overrides, plus how the recipient's public keys are found.
+ * See {@link utils.lookupRecipient} for more information.
+ */
 export interface SendOverrides extends Overrides {
+  /** When true, recover the recipient's public keys from a transaction they sent instead of reading the StealthKeyRegistry */
   advanced?: boolean;
+  /** When true, the recipient identifier may be a public key */
   supportPubKey?: boolean;
+  /** When true, the recipient identifier may be a transaction hash */
   supportTxHash?: boolean;
 }
 
-// Overrides for the start and end block numbers to use when scanning for events
+/** Overrides for the start and end block numbers to use when scanning for events */
 export interface ScanOverrides {
+  /** First block to scan, defaults to the block the Umbra contract was deployed at */
   startBlock?: number | string;
+  /** Last block to scan, defaults to the latest block */
   endBlock?: number | string;
 }
 
-// Type definition for Announcement events emitted from the contract
+/** An Announcement event emitted by the Umbra contract */
 export interface Announcement {
+  /** Amount sent, in units of the token */
   amount: BigNumber;
+  /** The random number, encrypted to the recipient's viewing public key */
   ciphertext: string;
+  /** x-coordinate of the ephemeral public key used for the encryption */
   pkx: string;
+  /** The stealth address that received the funds */
   receiver: string;
+  /** Address of the token sent, or the ETH placeholder address */
   token: string;
 }
 
-// Type definition for Announcement event with extra data from the chain
+/** An Announcement event with its block, sender, timestamp and transaction hash */
 export interface AnnouncementDetail {
+  /** Amount sent, in units of the token */
   amount: BigNumber;
+  /** The random number, encrypted to the recipient's viewing public key */
   ciphertext: string;
+  /** x-coordinate of the ephemeral public key used for the encryption */
   pkx: string;
+  /** The stealth address that received the funds */
   receiver: string;
+  /** Address of the token sent, or the ETH placeholder address */
   token: string;
+  /** Block number of the announcement */
   block: string;
+  /** Address that sent the transaction */
   from: string;
+  /** Timestamp of the block */
   timestamp: string;
+  /** Hash of the transaction */
   txHash: string;
 }
 
@@ -106,15 +133,23 @@ export interface SubgraphAnnouncement {
   txHash: string;
 }
 
-// A UserAnnouncement is an Announcement event from Umbra where the recipient is the specified user
+/** An Announcement event from Umbra where the recipient is the specified user, with the decrypted random number */
 export interface UserAnnouncement {
+  /** Amount sent, in units of the token */
   amount: BigNumber;
-  from: string; // sender address
+  /** Sender address */
+  from: string;
+  /** Always false when returned by `Umbra.scan`: the caller checks whether the funds were withdrawn */
   isWithdrawn: boolean;
+  /** The decrypted random number, which gives the stealth private key together with the spending private key */
   randomNumber: string;
+  /** The stealth address that received the funds */
   receiver: string;
+  /** Timestamp of the block */
   timestamp: string;
-  token: string; // token address
+  /** Token address */
+  token: string;
+  /** Hash of the transaction */
   txHash: string;
 }
 
@@ -132,9 +167,13 @@ export interface SubgraphStealthKeyChangedEvent {
   viewingPubKey: BigNumber;
 }
 
+/** One payment in a batch send: the token, the amount and the recipient identifier */
 export interface SendBatch {
+  /** Address of the token to send, or the ETH placeholder address */
   token: string;
+  /** Amount to send, in units of that token */
   amount: BigNumberish;
+  /** Identifier of the recipient, e.g. their ENS name or address */
   address: string;
 }
 

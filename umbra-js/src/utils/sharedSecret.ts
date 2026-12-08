@@ -12,7 +12,7 @@ const uncompressedPublicKeyLength = 130;
 const privateKeyLength = 64;
 
 /**
- * @notice Validates a compressed or uncompressed public key and strips its 0x prefix for noble helpers
+ * Validates a compressed or uncompressed public key and strips its 0x prefix for noble helpers
  * @param publicKey Public key as hex string with 0x prefix
  * @returns Public key hex without the 0x prefix
  */
@@ -34,7 +34,7 @@ function normalizePublicKey(publicKey: string) {
 }
 
 /**
- * @notice Validates a secp256k1 private key and strips its 0x prefix for noble helpers
+ * Validates a secp256k1 private key and strips its 0x prefix for noble helpers
  * @param privateKey Private key as hex string with 0x prefix
  * @returns Private key hex without the 0x prefix
  */
@@ -52,7 +52,7 @@ function normalizePrivateKey(privateKey: string) {
 }
 
 /**
- * @notice Rebuilds a compressed secp256k1 public key from its x-coordinate and prefix bit
+ * Rebuilds a compressed secp256k1 public key from its x-coordinate and prefix bit
  * @param pkx x-coordinate of the compressed public key
  * @param prefix Prefix byte, must be 2 or 3
  * @returns Compressed public key as a 0x-prefixed hex string
@@ -68,8 +68,9 @@ export function compressedPublicKeyFromX(pkx: BigNumberish, prefix: number | str
 }
 
 /**
- * @notice Computes the Umbra shared-secret hash for a private/public key pair
- * @dev The first byte is discarded so compressed keys with different prefix parity still derive the same secret
+ * Computes the Umbra shared-secret hash for a private/public key pair
+ * @remarks
+ * The first byte is discarded so compressed keys with different prefix parity still derive the same secret
  * @param privateKey Private key as hex string with 0x prefix
  * @param publicKey Compressed or uncompressed public key as hex string with 0x prefix
  * @returns 32-byte sha256 hash of the ECDH shared secret

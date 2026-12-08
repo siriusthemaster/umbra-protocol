@@ -1,7 +1,3 @@
-/**
- * @dev Simplifies interactions with the StealthKeyRegistry contract
- */
-
 import { KeyPair } from '../classes/KeyPair';
 import { StealthKeyRegistry as StealthKeyRegistryContract } from '../typechain';
 import { Contract, JsonRpcSigner, TransactionResponse } from '../ethers';
@@ -18,6 +14,9 @@ const abi = [
   'function stealthKeys(address registrant) view returns (uint256 spendingPubKeyPrefix, uint256 spendingPubKey, uint256 viewingPubKeyPrefix, uint256 viewingPubKey)',
 ];
 
+/**
+ * Simplifies interactions with the StealthKeyRegistry contract
+ */
 export class StealthKeyRegistry {
   // Instance of the StealthKeyRegistry contract
   // Prefixed with _ to indicate you shouldn't need to access this directly, but you can if needed, which is why it's
@@ -25,7 +24,7 @@ export class StealthKeyRegistry {
   readonly _registry: StealthKeyRegistryContract;
 
   /**
-   * @notice Create StealthKeyRegistry instance to interact with the registry
+   * Create StealthKeyRegistry instance to interact with the registry
    * @param signerOrProvider signer or provider to use
    */
   constructor(signerOrProvider: JsonRpcSigner | EthersProvider) {
@@ -33,7 +32,7 @@ export class StealthKeyRegistry {
   }
 
   /**
-   * @notice For a given account, recovers and returns the public keys
+   * For a given account, recovers and returns the public keys
    * @param account Address to get public keys for
    */
   async getStealthKeys(account: string) {
@@ -53,7 +52,7 @@ export class StealthKeyRegistry {
   }
 
   /**
-   * @notice Set stealth keys
+   * Set stealth keys
    * @param spendingPublicKey The public key for generating a stealth address as hex string
    * @param viewingPublicKey The public key to use for encryption as hex string
    * @param signer Optional signer which specifies the account to set stealth keys for. If not provided, the signer

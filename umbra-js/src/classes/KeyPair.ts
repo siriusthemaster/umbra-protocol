@@ -1,7 +1,3 @@
-/**
- * @dev Class for managing secp256k1 keys and performing operations with them
- */
-
 import { utils as nobleUtils, getPublicKey, Point, CURVE } from '@noble/secp256k1';
 import { BigNumberish, computeAddress, hexZeroPad, isHexString, BigNumber } from '../ethers';
 import { RandomNumber } from './RandomNumber';
@@ -17,7 +13,7 @@ const blockedKeys = [
 ];
 
 /**
- * @notice Normalizes scalar inputs used by elliptic-curve helpers into a bigint
+ * Normalizes scalar inputs used by elliptic-curve helpers into a bigint
  * @param value Scalar as RandomNumber instance or 0x-prefixed hex string
  */
 function parseScalar(value: RandomNumber | string) {
@@ -33,6 +29,9 @@ function parseScalar(value: RandomNumber | string) {
     : BigInt((value as RandomNumber).asHex); // provided RandomNumber
 }
 
+/**
+ * Class for managing secp256k1 keys and performing operations with them
+ */
 export class KeyPair {
   readonly publicKeyHex: string; // Public key as hex string with 0x04 prefix
   readonly privateKeyHex: string | null = null; // Private key as hex string with 0x prefix, or null if not provided
@@ -40,7 +39,7 @@ export class KeyPair {
   private precomputedPublicPointCache: Point | null = null;
 
   /**
-   * @notice Creates new instance from a public key or private key
+   * Creates new instance from a public key or private key
    * @param key Can be either (1) hex public key with 0x04 prefix, or (2) hex private key with 0x prefix
    */
   constructor(key: string) {
@@ -69,28 +68,28 @@ export class KeyPair {
   // ===================================================== GETTERS =====================================================
 
   /**
-   * @notice Returns the private key as a hex string without the 0x prefix
+   * Returns the private key as a hex string without the 0x prefix
    */
   get privateKeyHexSlim() {
     return this.privateKeyHex ? this.privateKeyHex.slice(2) : null;
   }
 
   /**
-   * @notice Returns the uncompressed public key as a hex string without the 0x prefix
+   * Returns the uncompressed public key as a hex string without the 0x prefix
    */
   get publicKeyHexSlim() {
     return this.publicKeyHex.slice(2);
   }
 
   /**
-   * @notice Returns checksum address derived from this key
+   * Returns checksum address derived from this key
    */
   get address() {
     return computeAddress(this.publicKeyHex);
   }
 
   /**
-   * @notice Returns the cached noble Point for this public key
+   * Returns the cached noble Point for this public key
    */
   private getPublicPoint() {
     if (!this.publicPointCache) {
@@ -101,7 +100,7 @@ export class KeyPair {
   }
 
   /**
-   * @notice Returns a cached precomputed Point optimized for repeated public-key multiplications
+   * Returns a cached precomputed Point optimized for repeated public-key multiplications
    */
   private getPrecomputedPublicPoint() {
     if (!this.precomputedPublicPointCache) {
@@ -114,8 +113,8 @@ export class KeyPair {
   // ============================================= ENCRYPTION / DECRYPTION =============================================
 
   /**
-   * @notice Encrypt a number with the instance's public key
-   * @param randomNumber Number as instance of RandomNumber class
+   * Encrypt a number with the instance's public key
+   * @param number Number as instance of RandomNumber class
    * @returns Hex strings of uncompressed 65 byte public key and 32 byte ciphertext
    */
   encrypt(number: RandomNumber): EncryptedPayload {
@@ -137,7 +136,7 @@ export class KeyPair {
   }
 
   /**
-   * @notice Decrypt a random number with the instance's private key and return the plaintext
+   * Decrypt a random number with the instance's private key and return the plaintext
    * @param output Output from the encrypt method, which can be constructed from on-chain events
    * @returns Decrypted ciphertext as hex string
    */
@@ -158,7 +157,7 @@ export class KeyPair {
 
   // =============================================== ELLIPTIC CURVE MATH ===============================================
   /**
-   * @notice Returns new KeyPair instance after multiplying this public key by some value
+   * Returns new KeyPair instance after multiplying this public key by some value
    * @param value number to multiply by, as RandomNumber or hex string with 0x prefix
    */
   mulPublicKey(value: RandomNumber | string) {
@@ -170,7 +169,7 @@ export class KeyPair {
   }
 
   /**
-   * @notice Returns address after multiplying this public key by some value without allocating a new KeyPair
+   * Returns address after multiplying this public key by some value without allocating a new KeyPair
    * @param value number to multiply by, as RandomNumber or hex string with 0x prefix
    */
   mulPublicKeyToAddress(value: RandomNumber | string) {
@@ -180,7 +179,7 @@ export class KeyPair {
   }
 
   /**
-   * @notice Returns new KeyPair instance after multiplying this private key by some value
+   * Returns new KeyPair instance after multiplying this private key by some value
    * @param value number to multiply by, as class RandomNumber or hex string with 0x prefix
    */
   mulPrivateKey(value: RandomNumber | string) {
@@ -199,7 +198,7 @@ export class KeyPair {
 
   // ================================================= STATIC METHODS ==================================================
   /**
-   * @notice Generate KeyPair instance asynchronously from a transaction hash
+   * Generate KeyPair instance asynchronously from a transaction hash
    * @param txHash Transaction hash to recover public key from
    * @param provider ethers provider to use
    */
@@ -212,7 +211,7 @@ export class KeyPair {
   }
 
   /**
-   * @notice Takes an uncompressed public key and returns the compressed public key
+   * Takes an uncompressed public key and returns the compressed public key
    * @param publicKey Uncompressed public key, as hex string starting with 0x
    * @returns Object containing the prefix as an integer and compressed public key as hex, as separate parameters
    */
@@ -226,9 +225,10 @@ export class KeyPair {
   }
 
   /**
-   * @notice Given the x-coordinate of a public key, without the identifying prefix bit, returns
+   * Given the x-coordinate of a public key, without the identifying prefix bit, returns
    * the uncompressed public key assuming the identifying bit is 02
-   * @dev We don't know if the identifying bit is 02 or 03 when uncompressing for the scanning use case, but it
+   * @remarks
+   * We don't know if the identifying bit is 02 or 03 when uncompressing for the scanning use case, but it
    * doesn't actually matter since we are not deriving an address from the public key. We use the public key to
    * compute the shared secret to decrypt the random number, and since that involves multiplying this public key
    * by a private key, we can ensure the result is the same shared secret regardless of whether we assume the 02 or

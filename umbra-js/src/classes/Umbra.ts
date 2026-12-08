@@ -1,7 +1,3 @@
-/**
- * @dev Simplifies interaction with the Umbra contracts
- */
-
 import {
   AddressZero,
   arrayify,
@@ -97,7 +93,7 @@ type AnnouncementMatchResult = {
 };
 
 /**
- * @notice Helper method to parse chainConfig input and return a valid chain configuration
+ * Helper method to parse chainConfig input and return a valid chain configuration
  * @param chainConfig Supported chainID as number, or custom ChainConfig
  */
 export const parseChainConfig = (chainConfig: ChainConfig | number) => {
@@ -143,7 +139,7 @@ export const parseChainConfig = (chainConfig: ChainConfig | number) => {
 };
 
 /**
- * @notice Helper method to determine if the provided address is a token or ETH
+ * Helper method to determine if the provided address is a token or ETH
  * @param token Token address, where both 'ETH' and '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE' return true
  */
 const isEth = (token: string) => {
@@ -154,7 +150,7 @@ const isEth = (token: string) => {
 };
 
 /**
- * @notice Returns an RPC URL for the provided chainId
+ * Returns an RPC URL for the provided chainId
  */
 const rpcUrlFromChain = (chainId: BigNumberish) => {
   chainId = BigNumber.from(chainId).toNumber();
@@ -168,6 +164,9 @@ const rpcUrlFromChain = (chainId: BigNumberish) => {
   throw new Error(`No RPC URL for chainId ${chainId}.`);
 };
 
+/**
+ * Simplifies interaction with the Umbra contracts
+ */
 export class Umbra {
   readonly chainConfig: ChainConfig;
   readonly umbraContract: UmbraContract;
@@ -179,7 +178,7 @@ export class Umbra {
 
   // ========================================= CONSTRUCTOR =========================================
   /**
-   * @notice Create Umbra instance to interact with the Umbra contracts
+   * Create Umbra instance to interact with the Umbra contracts
    * @param provider ethers provider to use
    * @param chainConfig The chain configuration of the network or a network ID to use a default one
    */
@@ -195,7 +194,7 @@ export class Umbra {
   // ==================================== CONTRACT INTERACTION =====================================
 
   /**
-   * @notice Returns a signer with a valid provider
+   * Returns a signer with a valid provider
    * @param signer Signer that may or may not have an associated provider
    */
   getConnectedSigner(signer: JsonRpcSigner | Wallet) {
@@ -203,10 +202,13 @@ export class Umbra {
   }
 
   /**
-   * @notice Send funds to a recipient via Umbra
-   * @dev If sending tokens, make sure to handle the approvals before calling this method
-   * @dev The provider used for sending the transaction is the one associated with the Umbra instance
-   * @dev Fetching the latest toll and including that value on top of `amount` is automatically handled
+   * Send funds to a recipient via Umbra
+   * @remarks
+   * If sending tokens, make sure to handle the approvals before calling this method
+   *
+   * The provider used for sending the transaction is the one associated with the Umbra instance
+   *
+   * Fetching the latest toll and including that value on top of `amount` is automatically handled
    * @param signer Signer to send transaction from
    * @param token Address of token to send, excluding toll. Use 'ETH' or '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE'
    * to send Ether
@@ -258,6 +260,16 @@ export class Umbra {
     return { tx, stealthKeyPair };
   }
 
+  /**
+   * Send funds to several recipients in one transaction through the UmbraBatchSend contract
+   * @remarks
+   * Throws on networks where UmbraBatchSend is not deployed. If sending tokens, make sure to handle the approvals
+   * before calling this method
+   * @param signer Signer to send the transaction from
+   * @param sends The token, amount and recipient identifier of each payment
+   * @param overrides Override the gas limit, gas price, nonce, or how recipients are looked up
+   * @returns The transaction and the stealth KeyPair of each payment
+   */
   async batchSend(signer: JsonRpcSigner | Wallet, sends: SendBatch[], overrides?: SendOverrides) {
     if (!this.batchSendContract) {
       throw new Error('Batch send is not supported on this network');
@@ -319,9 +331,11 @@ export class Umbra {
   }
 
   /**
-   * @notice Withdraw ETH or tokens to a specified destination address with a regular transaction
-   * @dev The provider used for sending the transaction is the one associated with the Umbra instance
-   * @dev This method does not relay meta-transactions and requires signer to have ETH
+   * Withdraw ETH or tokens to a specified destination address with a regular transaction
+   * @remarks
+   * The provider used for sending the transaction is the one associated with the Umbra instance
+   *
+   * This method does not relay meta-transactions and requires signer to have ETH
    * @param spendingPrivateKey Receiver's spending private key
    * @param token Address of token to withdraw,
    * @param destination Address where funds will be withdrawn to
@@ -358,9 +372,11 @@ export class Umbra {
   }
 
   /**
-   * @notice Withdraw tokens by sending a meta-transaction on behalf of a user
-   * @dev The provider used for sending the transaction is the one associated with the Umbra instance
-   * @dev This method does not relay meta-transactions and requires signer to have ETH
+   * Withdraw tokens by sending a meta-transaction on behalf of a user
+   * @remarks
+   * The provider used for sending the transaction is the one associated with the Umbra instance
+   *
+   * This method does not relay meta-transactions and requires signer to have ETH
    * @param signer Signer to send transaction from
    * @param stealthAddr Stealth address funds were sent to
    * @param destination Address where funds will be withdrawn to
@@ -404,7 +420,7 @@ export class Umbra {
   }
 
   /**
-   * @notice Fetches all Umbra event logs using a subgraph, if available, falling back to RPC if not
+   * Fetches all Umbra event logs using a subgraph, if available, falling back to RPC if not
    * @param overrides Override the start and end block used for scanning;
    * @returns A list of Announcement events supplemented with additional metadata, such as the sender, block,
    * timestamp, and txhash
@@ -475,7 +491,7 @@ export class Umbra {
   }
 
   /**
-   * @notice Fetches Umbra event logs starting from the block user registered their stealth keys in using
+   * Fetches Umbra event logs starting from the block user registered their stealth keys in using
    * a subgraph, if available, falling back to RPC if not
    * @param possibleRegisteredBlockNumber Block number when user registered their stealth keys (if known)
    * @param Signer Signer with provider to use for fetching the block number (if not known) from the StealthKeyRegistry contract
@@ -483,7 +499,8 @@ export class Umbra {
    * @param overrides Override the start and end block used for scanning;
    * @returns A list of Announcement events supplemented with additional metadata, such as the sender, block,
    * timestamp, and txhash
-   * @dev If the registered block number is not known, it will be fetched from the subgraph or the StealthKeyRegistry contract
+   * @remarks
+   * If the registered block number is not known, it will be fetched from the subgraph or the StealthKeyRegistry contract
    */
   async *fetchSomeAnnouncements(
     possibleRegisteredBlockNumber: number | undefined,
@@ -503,7 +520,7 @@ export class Umbra {
   }
 
   /**
-   * @notice Fetches all Umbra event logs using a subgraph
+   * Fetches all Umbra event logs using a subgraph
    * @param startBlock Scanning start block
    * @param endBlock Scannding end block
    * @returns A list of Announcement events supplemented with additional metadata, such as the sender, block,
@@ -567,7 +584,7 @@ export class Umbra {
   }
 
   /**
-   * @notice Fetches all Umbra event logs between specified blocks using the standard RPC provider
+   * Fetches all Umbra event logs between specified blocks using the standard RPC provider
    * @param startBlock Block number to begin scanning for events
    * @param endBlock Block number to end scanning for events, or 'latest'
    * @returns A list of Announcement events supplemented with additional metadata, such as the sender, block,
@@ -613,8 +630,9 @@ export class Umbra {
   }
 
   /**
-   * @notice Scans all Umbra event logs for funds sent to the specified address
-   * @dev This is a convenience method that first runs `fetchAllAnnouncements`, then filters them through
+   * Scans all Umbra event logs for funds sent to the specified address
+   * @remarks
+   * This is a convenience method that first runs `fetchAllAnnouncements`, then filters them through
    * the static helper `isAnnouncementForUser`. The latter is CPU intensive and this method will block while
    * all announcements are processed. To avoid performance issues, you may need to run fetching and filtering
    * steps separately, and use chunking, web workers, or other threading strategies.
@@ -650,9 +668,10 @@ export class Umbra {
   }
 
   /**
-   * @notice If the provided announcement is for the user with the specified keys, return true and the decoded
+   * If the provided announcement is for the user with the specified keys, return true and the decoded
    * random number
-   * @dev Callers that scan many announcements can pass precomputed KeyPair instances to avoid repeated parsing
+   * @remarks
+   * Callers that scan many announcements can pass precomputed KeyPair instances to avoid repeated parsing
    * @param spendingPublicKey Receiver's spending public key, or a precomputed spending KeyPair
    * @param viewingPrivateKey Receiver's viewing private key, or a precomputed viewing KeyPair
    * @param announcement Parameters emitted in the announcement event
@@ -662,6 +681,13 @@ export class Umbra {
     viewingPrivateKey: string,
     announcement: Announcement
   ): AnnouncementMatchResult;
+  /**
+   * If the provided announcement is for the user with the specified precomputed keys, return true and the decoded
+   * random number
+   * @param spendingKeyPair Receiver's precomputed spending KeyPair
+   * @param viewingKeyPair Receiver's precomputed viewing KeyPair
+   * @param announcement Parameters emitted in the announcement event
+   */
   static isAnnouncementForUser(
     spendingKeyPair: KeyPair,
     viewingKeyPair: KeyPair,
@@ -693,7 +719,7 @@ export class Umbra {
   }
 
   /**
-   * @notice Matches an announcement using already-initialized key pairs for the hot scanning path
+   * Matches an announcement using already-initialized key pairs for the hot scanning path
    * @param spendingKeyPair Receiver's spending key pair
    * @param viewingKeyPair Receiver's viewing key pair
    * @param announcement Parameters emitted in the announcement event
@@ -716,8 +742,9 @@ export class Umbra {
   }
 
   /**
-   * @notice Asks a user to sign a message to generate two Umbra-specific private keys for them
-   * @dev Only safe for use with wallets that implement deterministic ECDSA signatures as specified by RFC 6979 (which
+   * Asks a user to sign a message to generate two Umbra-specific private keys for them
+   * @remarks
+   * Only safe for use with wallets that implement deterministic ECDSA signatures as specified by RFC 6979 (which
    * might be all of them?)
    * @param signer Signer to sign message from
    * @returns Two KeyPair instances, for the spendingKeyPair and viewingKeyPair
@@ -766,6 +793,12 @@ export class Umbra {
     return { spendingKeyPair, viewingKeyPair };
   }
 
+  /**
+   * Look up a recipient's public keys, then derive a stealth KeyPair and an encrypted random number for a payment to them
+   * @param recipientId Identifier of recipient, e.g. their ENS name
+   * @param lookupOverrides Override how the recipient's public keys are looked up
+   * @returns The stealth KeyPair, the x-coordinate of the ephemeral public key and the encrypted random number
+   */
   async prepareSend(recipientId: string, lookupOverrides?: SendOverrides) {
     const sendLookupOverrides = lookupOverrides === undefined ? {} : lookupOverrides;
 
@@ -799,7 +832,7 @@ export class Umbra {
   // ==================================== STATIC HELPER METHODS ====================================
 
   /**
-   * @notice Helper method to return the stealth wallet from a receiver's private key and a random number
+   * Helper method to return the stealth wallet from a receiver's private key and a random number
    * @param spendingPrivateKey Receiver's spending private key
    * @param randomNumber Number to multiply by, as class RandomNumber or hex string with 0x prefix
    */
@@ -813,8 +846,9 @@ export class Umbra {
   }
 
   /**
-   * @notice Sign a transaction to be used with withdrawTokenOnBehalf
-   * @dev Return type is an ethers Signature: { r: string; s: string; _vs: string, recoveryParam: number; v: number; }
+   * Sign a transaction to be used with withdrawTokenOnBehalf
+   * @remarks
+   * Return type is an ethers Signature: { r: string; s: string; _vs: string, recoveryParam: number; v: number; }
    * @param spendingPrivateKey Receiver's spending private key that is doing the signing
    * @param chainId Chain ID where contract is deployed
    * @param contract Umbra contract address that withdrawal transaction will be sent to
@@ -871,8 +905,9 @@ export class Umbra {
 // ============================== PRIVATE, FUNCTIONAL HELPER METHODS ==============================
 
 /**
- * @notice Tries withdrawing ETH from a stealth address on behalf of a user
- * @dev Attempts multiple retries before returning an error. Retries only occur if there was an
+ * Tries withdrawing ETH from a stealth address on behalf of a user
+ * @remarks
+ * Attempts multiple retries before returning an error. Retries only occur if there was an
  * insufficient funds error due to changing L1 gas prices on Optimism. Retry attempts occur quickly.
  */
 async function tryEthWithdraw(
@@ -934,7 +969,7 @@ export function assertValidStealthAddress(stealthAddress: string) {
 }
 
 /**
- * @notice Helper method to return parsed localOverrides and LookupOverrides
+ * Helper method to return parsed localOverrides and LookupOverrides
  * @param overrides Override the gas limit, gas price, nonce, or advanced mode.
  * When `advanced` is false it looks for public keys in StealthKeyRegistry, and when true it recovers
  * them from on-chain transaction when true

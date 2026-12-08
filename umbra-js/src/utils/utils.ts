@@ -1,5 +1,5 @@
 /**
- * @dev Assortment of helper methods
+ * Assortment of helper methods
  */
 
 import {
@@ -94,8 +94,9 @@ const ponderNetworksByChainId: Record<number, PonderNetworkName> = {
 const subgraphSchemaKinds = new Map<string, SubgraphSchemaKind>();
 
 /**
- * @notice Given a transaction hash, return the public key of the transaction's sender
- * @dev See https://github.com/ethers-io/ethers.js/issues/700 for an example of
+ * Given a transaction hash, return the public key of the transaction's sender
+ * @remarks
+ * See https://github.com/ethers-io/ethers.js/issues/700 for an example of
  * recovering public key from a transaction with ethers
  * @param txHash Transaction hash to recover public key from
  * @param provider ethers provider instance
@@ -197,10 +198,10 @@ export async function recoverPublicKeyFromTransaction(txHash: string, provider: 
 }
 
 /**
- * @notice Returns the transaction hash of the first transaction sent by an address, or
+ * Returns the transaction hash of the first transaction sent by an address, or
  * undefined if none was found
  * @param address Address to lookup
- * @param provider ethers provider instance
+ * @param ethersProvider ethers provider instance
  */
 export async function getSentTransaction(address: string, ethersProvider: EthersProvider) {
   address = getAddress(address); // address input validation
@@ -229,7 +230,11 @@ export async function getSentTransaction(address: string, ethersProvider: Ethers
   return txHash;
 }
 
-// Takes an ENS name or address, and returns the checksummed address
+/**
+ * Takes an ENS name or address, and returns the checksummed address
+ * @param name ENS name or address
+ * @param provider ethers provider to resolve ENS names with
+ */
 export async function toAddress(name: string, provider: EthersProvider) {
   // If the name is already an address, just return it.
   if (name.length === lengths.address && isHexString(name)) return getAddress(name);
@@ -245,8 +250,9 @@ export async function toAddress(name: string, provider: EthersProvider) {
 }
 
 /**
- * @notice Returns public keys from the recipientId
- * @dev When providing a public key, transaction hash, or address with advanced mode, the spending and viewing
+ * Returns public keys from the recipientId
+ * @remarks
+ * When providing a public key, transaction hash, or address with advanced mode, the spending and viewing
  * public keys will be the same. Only keys retrieved from the StealthKeyRegistry (or the subgraph) will have different spending
  * and viewing keys. Additionally, the block number when the user registered will be returned.
  * @param id Recipient identifier, must be an ENS name, address, transaction hash, or public key
@@ -333,6 +339,13 @@ export async function lookupRecipient(
   return { spendingPublicKey: publicKey, viewingPublicKey: publicKey };
 }
 
+/**
+ * Returns the block number at which an address registered its stealth keys, from the subgraph or, if the subgraph
+ * fails, from the StealthKeyRegistry contract's events
+ * @param address Address of the registrant
+ * @param provider ethers provider to use for the contract fallback
+ * @param chainConfig Chain configuration that holds the subgraph URL
+ */
 export async function getBlockNumberUserRegistered(
   address: string,
   provider: StaticJsonRpcProvider,
@@ -361,6 +374,12 @@ export async function getBlockNumberUserRegistered(
   }
 }
 
+/**
+ * Returns the most recent StealthKeyChanged event of an address from the subgraph
+ * @param address Address of the registrant
+ * @param chainConfig Chain configuration that holds the subgraph URL and start block
+ * @param overrides Override the start and end blocks of the query
+ */
 export async function getMostRecentSubgraphStealthKeyChangedEventFromAddress(
   address: string,
   chainConfig: ChainConfig,
@@ -404,6 +423,10 @@ export async function getMostRecentSubgraphStealthKeyChangedEventFromAddress(
   return theEvent;
 }
 
+/**
+ * Returns the network name the Ponder indexer uses for a chain ID, or null if the chain is not indexed by Ponder
+ * @param chainId Chain ID to look up
+ */
 export function getPonderNetworkName(chainId: number): PonderNetworkName | null {
   return ponderNetworksByChainId[chainId] || null;
 }
@@ -496,6 +519,13 @@ async function* recursivePonderGraphFetch<T>(
   }
 }
 
+/**
+ * Pages through a subgraph query and yields each page of results, using the Ponder schema where the chain supports it
+ * and the legacy subgraph schema otherwise
+ * @param url URL of the subgraph
+ * @param config The query for each schema, and the chain ID
+ * @param overrides Override the start block, end block or registrant of the query
+ */
 export async function* recursiveCompatibleGraphFetch<T>(
   url: string,
   config: CompatibleSubgraphFetchConfig<T>,
@@ -539,7 +569,7 @@ export async function* recursiveCompatibleGraphFetch<T>(
 }
 
 /**
- * @notice Fetches all Umbra event logs using a subgraph
+ * Fetches all Umbra event logs using a subgraph
  * @param startBlock Scanning start block
  * @param endBlock Scannding end block
  * @returns A list of StealthKeyChanged events supplemented with additional metadata, such as the sender, block,
@@ -617,12 +647,17 @@ async function* fetchAllStealthKeyChangedEventsForRecipientAddressFromSubgraph(
 }
 
 /**
- * @notice Generic method to recursively grab every 'page' of results
- * @dev NOTE: the query MUST return the ID field
- * @dev Modifies from: https://github.com/dcgtc/dgrants/blob/f5a783524d0b56eea12c127b2146fba8fb9273b4/app/src/utils/utils.ts#L443
- * @dev Relevant docs: https://thegraph.com/docs/developer/graphql-api#example-3
- * @dev Lives outside of the class instance because user's should not need access to this method
- * @dev TODO support node.js by replacing reliance on browser's fetch module with https://github.com/paulmillr/micro-ftch
+ * Generic method to recursively grab every 'page' of results
+ * @remarks
+ * NOTE: the query MUST return the ID field
+ *
+ * Modifies from: https://github.com/dcgtc/dgrants/blob/f5a783524d0b56eea12c127b2146fba8fb9273b4/app/src/utils/utils.ts#L443
+ *
+ * Relevant docs: https://thegraph.com/docs/developer/graphql-api#example-3
+ *
+ * Lives outside of the class instance because user's should not need access to this method
+ *
+ * TODO support node.js by replacing reliance on browser's fetch module with https://github.com/paulmillr/micro-ftch
  * @param url the url we will recursively fetch from
  * @param key the key in the response object which holds results
  * @param query a function which will return the query string (with the page in place)
@@ -686,7 +721,10 @@ export async function* recursiveGraphFetch(
     yield* recursiveGraphFetch(url, key, query, [...previousResults, ...json.data[key]], overrides); // yield the data for the next pages
   }
 }
-// Sorts stealth key logs in ascending order by block number
+/**
+ * Sorts stealth key logs in ascending order by block number
+ * @param stealthKeyLogs StealthKeyChanged event logs
+ */
 export function sortStealthKeyLogs(stealthKeyLogs: Event[]) {
   return stealthKeyLogs.sort(function (a, b) {
     return a.blockNumber - b.blockNumber;
@@ -694,7 +732,7 @@ export function sortStealthKeyLogs(stealthKeyLogs: Event[]) {
 }
 
 /**
- * @notice Throws if provided public key is not on the secp256k1 curve
+ * Throws if provided public key is not on the secp256k1 curve
  * @param point Uncompressed public key as hex string
  */
 export function assertValidPoint(point: string) {
@@ -707,8 +745,8 @@ export function assertValidPoint(point: string) {
 }
 
 /**
- * @notice Throws if provided private key is not valid.
- * @param point Private key as hex string
+ * Throws if provided private key is not valid.
+ * @param key Private key as hex string
  */
 export function assertValidPrivateKey(key: string) {
   const isCorrectLength = key.length === 64 || key.length === 66;
@@ -720,7 +758,7 @@ export function assertValidPrivateKey(key: string) {
 }
 
 /**
- * @notice Returns true if the provided name is a valid domain, without the protocol identifier such as https://
+ * Returns true if the provided name is a valid domain, without the protocol identifier such as https://
  * @param name Name or domain to test
  */
 export function isDomain(name: string) {
@@ -731,7 +769,7 @@ export function isDomain(name: string) {
 // --- Private helper methods ---
 
 /**
- * @notice Attempt to resolve an ENS name, and return null on failure
+ * Attempt to resolve an ENS name, and return null on failure
  * @param name Name to resolve
  * @param provider Provider connected to mainnet. If the provider is connected to a different
  * network, we use the umbra-js default provider instead
@@ -752,8 +790,9 @@ async function resolveEns(name: string, provider: EthersProvider) {
 }
 
 /**
- * @notice Given a from address, to address, and provider, return parameters needed to sweep all ETH
- * @dev The intent of this method is to facilitate sweeping ETH from a stealth address (EOA) to another
+ * Given a from address, to address, and provider, return parameters needed to sweep all ETH
+ * @remarks
+ * The intent of this method is to facilitate sweeping ETH from a stealth address (EOA) to another
  * account. As a result, we don't consider the chance of the sender being a contract wallet that
  * results in extra gas costs.
  * @param from Address sending ETH
@@ -877,9 +916,10 @@ export async function getEthSweepGasInfo(
 }
 
 /**
- * @notice Similar to ethers.getTransaction(txHash), but does not filter out non-standard fields
+ * Similar to ethers.getTransaction(txHash), but does not filter out non-standard fields
  * like getTransaction does
- * @dev Based on https://github.com/ethers-io/ethers.js/blob/ef1b28e958b50cea7ff44da43b3c5ff054e4b483/packages/providers/src.ts/base-provider.ts#L1832
+ * @remarks
+ * Based on https://github.com/ethers-io/ethers.js/blob/ef1b28e958b50cea7ff44da43b3c5ff054e4b483/packages/providers/src.ts/base-provider.ts#L1832
  */
 async function getTransactionByHash(txHash: string, provider: EthersProvider): Promise<TransactionResponseExtended> {
   // Initial response contains all fields, including non-standard fields.
@@ -925,11 +965,21 @@ async function getTransactionByHash(txHash: string, provider: EthersProvider): P
 }
 
 // --- Compliance ---
+/**
+ * Throws if a recipient is not supported: an invalid identifier, or an address on the blocked list
+ * @param recipientId Recipient identifier: an address, ENS name or public key
+ */
 export async function assertSupportedAddress(recipientId: string) {
   const [isSupported] = await checkSupportedAddresses([recipientId]);
   if (!isSupported) throw new Error('Address is invalid or unavailable');
 }
 
+/**
+ * Returns, for each recipient, whether it is supported (false for an address on the blocked list)
+ * @remarks
+ * ENS names are resolved on mainnet, through `MAINNET_RPC_URL`
+ * @param recipientIds Recipient identifiers: addresses, ENS names or public keys
+ */
 export async function checkSupportedAddresses(recipientIds: string[]) {
   // Check for public key being passed in, and if so derive the corresponding address.
   recipientIds = recipientIds.map((recipientId) => {

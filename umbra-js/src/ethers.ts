@@ -1,5 +1,5 @@
 /**
- * @notice Helper file to import all ethers.js methods used in umbra-js (excluding tests). This has two benefits:
+ * Helper file to import all ethers.js methods used in umbra-js (excluding tests). This has two benefits:
  *   1. Easy to track all ethers packages used since all imports are in this file
  *   2. Removes noise from having a lot of import lines in other packages
  */
